@@ -1,0 +1,38 @@
+const supabase = require('../config/supabaseClient');
+
+async function getALLitems() {
+
+  const { data, error } = await supabase
+    .from('items')
+    .select('*')
+    .order("created_at", { ascending: false });
+
+    if (error) {
+        throw error;
+
+    }
+
+    return data;
+}
+
+async function getItemById(itemId) {
+    const { data, error } = await supabase
+      .from('items')
+      .select('*')
+      .eq('id', itemId)
+      .single(); 
+
+    if (error) {
+       if (error.code === 'PGRST116') {
+        return null; //Item not found, return null instead of throwing an error
+      }
+      throw error;
+    }
+
+    return data;
+}
+
+module.exports = {
+    getALLitems,
+    getItemById,
+};
